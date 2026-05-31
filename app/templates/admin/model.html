@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Переобучение модели{% endblock %}
+{% block content %}
+<h1 class="admin-title">Переобучение модели</h1>
+{% if message %}<div class="message {{ message_type }}">{{ message }}</div>{% endif %}
+
+<section class="card">
+    <h2>Полный цикл переобучения</h2>
+    <p class="muted">
+        Формирование обучающего датасета из всех накопленных сведений об
+        академических задолженностях и эталонного перечня дисциплин с
+        последующим переобучением прогнозной модели. Ранее внесённые данные
+        не теряются: датасет собирается по всей накопленной истории.
+    </p>
+    <form action="/admin/model/retrain" method="post"
+          onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='Выполняется…';">
+        <button class="btn btn-primary">Переобучить модель</button>
+    </form>
+</section>
+
+{% if metrics %}
+<section class="card">
+    <h2>Результаты обучения</h2>
+    <table>
+        <tr><td>Размер обучающей выборки</td><td>{{ metrics.n_train }}</td></tr>
+        <tr><td>Размер тестовой выборки</td><td>{{ metrics.n_test }}</td></tr>
+        <tr><td>Точность (accuracy)</td><td>{{ metrics.accuracy }}</td></tr>
+        <tr><td>Точность (precision)</td><td>{{ metrics.precision }}</td></tr>
+        <tr><td>Полнота (recall)</td><td>{{ metrics.recall }}</td></tr>
+        <tr><td>F-мера (F1)</td><td>{{ metrics.f1 }}</td></tr>
+        <tr><td>AUC ROC</td><td>{{ metrics.roc_auc }}</td></tr>
+    </table>
+</section>
+{% endif %}
+
+{% if summary %}
+<section class="card">
+    <h2>Состав датасета</h2>
+    <table>
+        <tr><td>Всего дисциплин</td><td>{{ summary.discipline_count }}</td></tr>
+        <tr><td>С реальными данными</td><td>{{ summary.real_data_count }}</td></tr>
+        <tr><td>Из эталонного перечня</td><td>{{ summary.template_count }}</td></tr>
+        <tr><td>Строк в датасете</td><td>{{ summary.dataset_rows }}</td></tr>
+    </table>
+</section>
+{% endif %}
+{% endblock %}

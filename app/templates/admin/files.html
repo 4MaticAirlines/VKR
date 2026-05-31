@@ -1,0 +1,41 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Excel-файлы{% endblock %}
+{% block content %}
+<h1 class="admin-title">Excel-файлы</h1>
+{% if message %}<div class="message {{ message_type }}">{{ message }}</div>{% endif %}
+
+<section class="grid-two">
+    <div class="card">
+        <h2>Автоматическая загрузка</h2>
+        <p>Получение Excel-файлов пересдач со страниц университета.</p>
+        <form action="/admin/files/fetch-site" method="post"><button class="btn btn-primary">Подтянуть файлы с сайта</button></form>
+    </div>
+    <div class="card">
+        <h2>Ручная загрузка</h2>
+        <p>Добавление Excel-файла пересдач вручную.</p>
+        <form action="/admin/files/upload" enctype="multipart/form-data" method="post">
+            <input type="file" name="file" accept=".xls,.xlsx" required>
+            <button class="btn btn-primary">Загрузить</button>
+        </form>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Загруженные файлы</h2>
+    {% if files %}
+    <form action="/admin/files/delete-all" method="post" onsubmit="return confirm('Удалить ВСЕ файлы пересдач и очистить данные?');" style="margin-bottom: 0.75rem;">
+        <button class="btn-small danger">Удалить все файлы</button>
+    </form>
+    <table>
+        <tr><th>Имя</th><th>Источник</th><th>Размер</th><th>Изменён</th><th>Действие</th></tr>
+        {% for f in files %}
+        <tr>
+            <td>{{ f.display_name }}</td><td>{{ f.source }}</td><td>{{ f.size_kb }} КБ</td><td>{{ f.updated_at }}</td>
+            <td><form action="/admin/files/delete" method="post" onsubmit="return confirm('Удалить файл?');">
+                <input type="hidden" name="stored_name" value="{{ f.stored_name }}"><button class="btn-small danger">Удалить</button></form></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p>Файлы пока не загружены.</p>{% endif %}
+</section>
+{% endblock %}

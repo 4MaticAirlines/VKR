@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Панель сотрудника{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <a href="/staff" class="brand">
+            <img src="/static/images/misis-logo.png" alt="Логотип" class="brand-logo">
+            <span class="brand-text">Панель сотрудника</span>
+        </a>
+        <nav class="top-nav">
+            <a href="/staff">Сводка</a>
+            <a href="/staff/analytics">Аналитика выбытия</a>
+            <a href="/files/search">Поиск пересдач</a>
+            <span class="nav-user">{{ current_user.full_name or current_user.username }}</span>
+            <a href="/auth/logout">Выход</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

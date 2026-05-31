@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Регистрация сотрудника{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <h1 class="page-title">Заявка на регистрацию сотрудника</h1>
+    {% if message %}<div class="message {{ message_type }}">{{ message }}</div>{% endif %}
+    <form action="/auth/register" method="post" class="form-vertical">
+        <label>ФИО<input type="text" name="full_name" placeholder="Иванов Иван Иванович"></label>
+        <label>Логин<input type="text" name="username" required></label>
+        <label>Пароль<input type="password" name="password" required minlength="6"></label>
+        <label>Повтор пароля<input type="password" name="password_repeat" required minlength="6"></label>
+        <button type="submit" class="btn btn-primary">Отправить заявку</button>
+    </form>
+    <p class="hint">После одобрения администратором вы сможете войти в систему.</p>
+</section>
+{% endblock %}

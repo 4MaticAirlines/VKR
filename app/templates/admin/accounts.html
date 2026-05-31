@@ -1,0 +1,35 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Учётные записи{% endblock %}
+{% block content %}
+<h1 class="admin-title">Учётные записи</h1>
+<section class="card">
+    {% if users %}
+    <table>
+        <tr><th>Логин</th><th>ФИО</th><th>Роль</th><th>Статус</th><th>Действия</th></tr>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.full_name or '—' }}</td>
+            <td>{{ u.role }}</td>
+            <td>
+                {% if u.status == 'pending' %}<span class="badge badge-warning">ожидает</span>
+                {% elif u.status == 'approved' %}<span class="badge badge-success">одобрен</span>
+                {% else %}<span class="badge badge-danger">отклонён</span>{% endif %}
+            </td>
+            <td class="actions-cell">
+                {% if u.status != 'approved' %}
+                <form action="/admin/accounts/{{ u.id }}/approve" method="post"><button class="btn-small">Одобрить</button></form>
+                {% endif %}
+                {% if u.status != 'rejected' %}
+                <form action="/admin/accounts/{{ u.id }}/reject" method="post"><button class="btn-small danger">Отклонить</button></form>
+                {% endif %}
+                {% if u.id != current_user.id %}
+                <form action="/admin/accounts/{{ u.id }}/delete" method="post" onsubmit="return confirm('Удалить учётную запись?');"><button class="btn-small danger">Удалить</button></form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p>Учётных записей пока нет.</p>{% endif %}
+</section>
+{% endblock %}

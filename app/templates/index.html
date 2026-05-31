@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-box">
+        <p class="hero-label">Сервис кафедры</p>
+        <h1>Система поиска пересдач</h1>
+        <p class="hero-text">
+            Быстро найдите информацию о пересдачах по учебной группе или
+            на основе выписки о задолженностях. Сервис подскажет доступные
+            пересдачи и оценит риск отчисления по каждой дисциплине.
+        </p>
+
+        {% if message %}
+            <div class="message {{ message_type }}">{{ message }}</div>
+        {% endif %}
+
+        <div class="hero-actions">
+            <a href="/files/search" class="btn btn-primary">Перейти к поиску</a>
+            <a href="/auth/login" class="btn btn-secondary">Вход для сотрудников</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

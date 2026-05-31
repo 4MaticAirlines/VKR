@@ -1,0 +1,26 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Сводка{% endblock %}
+{% block content %}
+<h1 class="page-title">Сводка по несдавшим</h1>
+<section class="cards-row">
+    <div class="metric-card"><span class="metric-value">{{ metrics.disciplines }}</span><span class="metric-label">Дисциплин со статистикой</span></div>
+    <div class="metric-card"><span class="metric-value">{{ metrics.total_failed }}</span><span class="metric-label">Всего несдавших</span></div>
+    <div class="metric-card"><span class="metric-value">{{ metrics.commission_failed }}</span><span class="metric-label">Не сдали комиссию</span></div>
+</section>
+<section class="card">
+    <h2>Несдавшие по дисциплинам и попыткам</h2>
+    {% if chart.labels %}
+        <canvas id="failChart" height="120"></canvas>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+        <script>
+            const chartData = {{ chart | tojson }};
+            new Chart(document.getElementById('failChart'), {
+                type: 'bar',
+                data: { labels: chartData.labels, datasets: chartData.datasets.map((d, i) => ({
+                    label: d.label, data: d.data, backgroundColor: ['#1f5fae','#e0a200','#c0392b'][i] })) },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+        </script>
+    {% else %}<p>Данных пока нет.</p>{% endif %}
+</section>
+{% endblock %}

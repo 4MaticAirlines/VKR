@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Панель администрирования{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="admin-body">
+<header class="admin-header">
+    <div class="admin-header-inner">
+        <a href="/admin" class="admin-brand">
+            <span class="admin-brand-mark">СМП</span>
+            <span class="admin-brand-text">Система мониторинга пересдач</span>
+        </a>
+        <nav class="admin-topnav">
+            <span class="admin-user">{{ current_user.full_name or current_user.username }}</span>
+            <a href="/files/">Сайт</a>
+            <a href="/auth/logout">Выход</a>
+        </nav>
+    </div>
+</header>
+
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <a href="/admin" class="{{ 'active' if active_section == 'home' }}">Главная</a>
+        <a href="/admin/accounts" class="{{ 'active' if active_section == 'accounts' }}">Учётные записи</a>
+        <a href="/admin/files" class="{{ 'active' if active_section == 'files' }}">Excel-файлы</a>
+        <a href="/admin/records" class="{{ 'active' if active_section == 'records' }}">Сведения об академических задолженностях</a>
+        <a href="/admin/analytics" class="{{ 'active' if active_section == 'analytics' }}">Динамика отчислений</a>
+        <a href="/admin/model" class="{{ 'active' if active_section == 'model' }}">Переобучение модели</a>
+    </aside>
+    <main class="admin-main">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

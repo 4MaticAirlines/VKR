@@ -1,0 +1,96 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Сведения об академических задолженностях{% endblock %}
+{% block content %}
+<h1 class="admin-title">Сведения об академических задолженностях</h1>
+{% if message %}<div class="message {{ message_type }}">{{ message }}</div>{% endif %}
+
+<section class="grid-two">
+    <div class="card">
+        <h2>Внесение сведений</h2>
+        <form action="/admin/records/add" method="post" class="form-vertical">
+            <label>Дисциплина<input type="text" name="discipline" list="disc-list" required></label>
+            <datalist id="disc-list">{% for n in canonical_names %}<option value="{{ n }}">{% endfor %}</datalist>
+            <label>Попытка
+                <select name="attempt_number">
+                    <option value="1">Первая (сессия)</option>
+                    <option value="2" selected>Вторая (пересдача)</option>
+                    <option value="3">Третья (комиссия)</option>
+                </select>
+            </label>
+            <label>Общее число студентов<input type="number" name="total_students" min="1" required></label>
+            <label>Число не сдавших<input type="number" name="failed_students" min="0" required></label>
+            <label>Семестр (0 — не указан)<input type="number" name="term" min="0" max="12" value="0"></label>
+            <label>Учебный год<input type="text" name="period_label" placeholder="2025/2026"></label>
+            <button class="btn btn-primary">Внести</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Загрузка ведомости (CSV)</h2>
+        <p class="muted">Форматы определяются автоматически: построчный
+           (Попытка, ФИО, Группа, Дисциплина) или сводный
+           (Дисциплина, Попытка, Всего, Не сдали).</p>
+        <form action="/admin/records/upload" enctype="multipart/form-data" method="post" class="form-vertical">
+            <input type="file" name="file" accept=".csv" required>
+            <label>Дисциплина по умолчанию<input type="text" name="default_discipline" list="disc-list"></label>
+            <label>Учебный год по умолчанию<input type="text" name="default_period" placeholder="2025/2026"></label>
+            <button class="btn btn-primary">Загрузить ведомость</button>
+        </form>
+        <p class="muted">Шаблоны:
+            <a href="/admin/records/template/students">построчный</a> ·
+            <a href="/admin/records/template/aggregated">сводный</a>
+        </p>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Эталонный перечень дисциплин</h2>
+    <p class="muted">Обновление перечня дисциплин с их параметрами
+       (код, кредиты, сложность, плановые вероятности провала).</p>
+    <form action="/admin/records/upload-template" enctype="multipart/form-data" method="post" class="form-inline">
+        <input type="file" name="file" accept=".csv,.xls,.xlsx" required>
+        <button class="btn btn-secondary">Обновить перечень</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Внесённые сведения{% if records_total %} ({{ records_total }}){% endif %}</h2>
+        <div class="card-actions">
+            {% if not show_all %}
+            <a href="/admin/records?show_all=1" class="btn btn-secondary">Показать все</a>
+            {% else %}
+            <a href="/admin/records" class="btn btn-secondary">Скрыть</a>
+            {% endif %}
+            {% if records_total %}
+            <form action="/admin/records/delete-all" method="post"
+                  onsubmit="return confirm('Удалить все внесённые сведения?');">
+                <button class="btn-small danger">Удалить все</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if show_all %}
+        {% if records %}
+        <table>
+            <tr><th>Дисциплина</th><th>Попытка</th><th>Всего</th><th>Не сдали</th><th>Доля</th><th>Учебный год</th><th>Источник</th><th></th></tr>
+            {% for r in records %}
+            <tr>
+                <td>{{ r.discipline_canonical }}</td>
+                <td>{{ r.attempt_number }}</td>
+                <td>{{ r.total_students }}</td>
+                <td>{{ r.failed_students }}</td>
+                <td>{{ '%.0f' | format(100 * r.failed_students / r.total_students if r.total_students else 0) }}%</td>
+                <td>{{ r.period_label or '—' }}</td>
+                <td>{{ 'ведомость' if r.source == 'statement' else 'ручной ввод' }}</td>
+                <td><form action="/admin/records/{{ r.id }}/delete" method="post"><button class="btn-small danger">×</button></form></td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}<p class="muted">Сведений пока нет.</p>{% endif %}
+    {% else %}
+        <p class="muted">Записей внесено: {{ records_total }}. Нажмите «Показать все» для просмотра.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Динамика отчислений{% endblock %}
+{% block content %}
+<h1 class="admin-title">Динамика отчислений</h1>
+
+<section class="card">
+    <h2>Отчёт о динамике отчислений</h2>
+    <p>Выберите дисциплину и номер попытки, чтобы увидеть долю несдавших по периодам.</p>
+    <form action="/admin/analytics" method="get" class="form-inline">
+        <select name="discipline" required>
+            <option value="">— выберите дисциплину —</option>
+            {% for d in disciplines %}
+            <option value="{{ d }}" {{ 'selected' if d == selected_discipline }}>{{ d }}</option>
+            {% endfor %}
+        </select>
+        <select name="attempt_number">
+            {% for num, label in attempt_labels.items() %}
+            <option value="{{ num }}" {{ 'selected' if num == selected_attempt }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary">Построить</button>
+    </form>
+</section>
+
+{% if selected_discipline %}
+<section class="card">
+    <h2>{{ selected_discipline }} — {{ attempt_labels.get(selected_attempt, '') }}</h2>
+    {% if periods %}
+        <table>
+            <tr><th>Период</th><th>Всего</th><th>Не сдали</th><th>Доля</th></tr>
+            {% for p in periods %}
+            <tr><td>{{ p.period }}</td><td>{{ p.total }}</td><td>{{ p.failed }}</td>
+                <td>{{ '%.0f' | format(p.failure_rate * 100) }}%</td></tr>
+            {% endfor %}
+        </table>
+
+        <canvas id="dynChart" height="110"></canvas>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+        <script>
+            const periods = {{ periods | tojson }};
+            new Chart(document.getElementById('dynChart'), {
+                type: 'line',
+                data: {
+                    labels: periods.map(p => p.period),
+                    datasets: [{
+                        label: 'Доля несдавших, %',
+                        data: periods.map(p => Math.round(p.failure_rate * 1000) / 10),
+                        borderColor: '#1f5fae', backgroundColor: 'rgba(31,95,174,0.15)', fill: true, tension: 0.25
+                    }]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+            });
+        </script>
+
+        {% if png_name %}
+        <h3>Версия для отчёта (PNG)</h3>
+        <img class="report-img" src="/admin/analytics/chart/{{ png_name }}" alt="График динамики отчислений">
+        {% endif %}
+    {% else %}
+        <p>По выбранной дисциплине и попытке данных нет.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

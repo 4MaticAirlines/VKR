@@ -1,0 +1,25 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1 class="admin-title">Панель администрирования</h1>
+<p class="admin-subtitle">Выберите раздел для работы</p>
+
+<div class="tile-grid">
+    <a class="tile" href="/admin/accounts">
+        <span class="tile-name">Учётные записи</span>
+        {% if pending_count %}<span class="tile-badge">{{ pending_count }}</span>{% endif %}
+    </a>
+    <a class="tile" href="/admin/files">
+        <span class="tile-name">Excel-файлы</span>
+    </a>
+    <a class="tile" href="/admin/records">
+        <span class="tile-name">Сведения об академических задолженностях</span>
+    </a>
+    <a class="tile" href="/admin/analytics">
+        <span class="tile-name">Динамика отчислений</span>
+    </a>
+    <a class="tile" href="/admin/model">
+        <span class="tile-name">Переобучение модели</span>
+    </a>
+</div>
+{% endblock %}
